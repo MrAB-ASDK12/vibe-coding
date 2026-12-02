@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dana's Advent Calendar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500;1,9..144,700&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0d241d; --pine:#173a2e; --pine2:#1f4d3a; --gold:#e8b85a; --gold2:#f6d88f;
+  --cran:#b3263a; --cran2:#8e1b2c; --cream:#fbf3e4; --ink:#2b2220; --navy:#1b2a4a; --frost:#dfeaf2;
+}
+*{box-sizing:border-box}
+html{background:#0a1b16}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:Karla,system-ui,sans-serif;color:var(--cream);
+  background:radial-gradient(1200px 700px at 50% -10%, #2a5a46 0%, transparent 60%),
+             radial-gradient(900px 600px at 100% 100%, #10302a 0%, transparent 60%),
+             linear-gradient(180deg,var(--night),#0a1b16 70%);
+  background-attachment:fixed;overflow-x:hidden;
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+
+/* ---------- lights garland ---------- */
+.garland{position:relative;height:64px;z-index:2;overflow:hidden}
+.garland svg{position:absolute;inset:0;width:100%;height:100%}
+.bulbs{position:absolute;inset:0;display:flex;justify-content:space-around;padding:0 2%}
+.bulb{width:14px;height:22px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin-top:var(--y);
+  background:var(--c);box-shadow:0 0 14px 4px var(--c);animation:twinkle var(--d) ease-in-out infinite alternate;position:relative}
+.bulb::before{content:"";position:absolute;top:-6px;left:3px;width:8px;height:7px;background:#3c4a40;border-radius:2px}
+@keyframes twinkle{0%{opacity:.35;box-shadow:0 0 4px 1px var(--c)}100%{opacity:1;box-shadow:0 0 18px 6px var(--c)}}
+
+/* ---------- header ---------- */
+header{position:relative;z-index:2;text-align:center;padding:4px 16px 8px}
+.kicker{letter-spacing:.32em;text-transform:uppercase;font-size:.78rem;color:var(--gold2);opacity:.9}
+h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-style:italic;margin:.2em 0 .1em;
+   font-size:clamp(2.4rem,7vw,4.6rem);line-height:1;color:var(--gold2);
+   text-shadow:0 2px 0 #6b4a12,0 0 30px rgba(246,216,143,.35)}
+.sub{font-size:1.05rem;opacity:.85;margin:.4em 0 0}
+.count{display:inline-flex;gap:.5em;align-items:center;margin-top:14px;padding:8px 16px;border-radius:999px;
+  background:rgba(251,243,228,.08);border:1px solid rgba(232,184,90,.35);font-weight:600}
+.count b{color:var(--gold2);font-family:Fraunces,serif;font-size:1.25rem}
+
+/* ---------- calendar board ---------- */
+main{position:relative;z-index:2;max-width:1100px;margin:26px auto 40px;padding:0 14px}
+.board{
+  position:relative;padding:clamp(14px,2.6vw,28px);border-radius:22px;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,transparent 2px 9px),
+    linear-gradient(160deg,#7a3b22,#5b2a17 55%,#4a2213);
+  box-shadow:0 30px 60px rgba(0,0,0,.5), inset 0 0 0 3px #9c5a34, inset 0 0 0 9px #4a2213, inset 0 0 0 11px var(--gold);
+}
+.board::before,.board::after{content:"";position:absolute;width:86px;height:86px;top:-26px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 55 C30 30 8 40 6 52 C22 50 30 58 32 70 C40 60 46 60 50 55Z' fill='%232f7a4d'/%3E%3Cpath d='M50 55 C70 30 92 40 94 52 C78 50 70 58 68 70 C60 60 54 60 50 55Z' fill='%23276b43'/%3E%3Ccircle cx='44' cy='58' r='8' fill='%23c8283f'/%3E%3Ccircle cx='56' cy='58' r='8' fill='%23b3263a'/%3E%3Ccircle cx='50' cy='66' r='8' fill='%23d6334a'/%3E%3C/svg%3E") no-repeat center/contain;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.board::before{left:-22px;transform:rotate(-18deg)}
+.board::after{right:-22px;transform:rotate(18deg) scaleX(-1)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(8px,1.4vw,16px)}
+@media (max-width:820px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:520px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+.cell{position:relative;aspect-ratio:4/5;perspective:900px;border-radius:12px}
+.cell.big{grid-column:span 2;aspect-ratio:auto}
+.behind{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 45%,#fff3c9,#f0c46a 45%,#a0661e 100%);
+  box-shadow:inset 0 0 0 3px #6e3a14, inset 0 8px 22px rgba(0,0,0,.45)}
+.behind span{font-size:clamp(1.8rem,5vw,2.8rem);transform:scale(.6);opacity:0;transition:.5s .35s cubic-bezier(.3,1.6,.5,1)}
+.cell.open .behind span{transform:scale(1);opacity:1}
+.door{
+  all:unset;cursor:pointer;position:absolute;inset:0;border-radius:12px;transform-origin:left center;
+  transition:transform .9s cubic-bezier(.6,.05,.25,1), box-shadow .3s;transform-style:preserve-3d;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 6px 0 rgba(0,0,0,.35), 0 10px 18px rgba(0,0,0,.3);
+  background:var(--bg);color:var(--fg);overflow:hidden;
+}
+.door::after{content:"";position:absolute;inset:6px;border-radius:8px;border:1.5px dashed var(--trim);opacity:.75}
+.door .knob{position:absolute;right:10px;top:50%;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 1px 0 #6b4a12}
+.door .num{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(1.9rem,5.4vw,3.2rem);line-height:1;
+  text-shadow:0 2px 0 rgba(0,0,0,.25);position:relative;z-index:1}
+.door .orn{font-size:clamp(.9rem,2vw,1.15rem);opacity:.9;margin-top:6px;position:relative;z-index:1}
+.door:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.cell.open .door{transform:rotateY(-112deg);box-shadow:-6px 6px 18px rgba(0,0,0,.35)}
+.cell.today .door{animation:glow 1.8s ease-in-out infinite alternate}
+.cell.today::before{content:"tonight";position:absolute;z-index:3;top:-9px;left:50%;transform:translateX(-50%);
+  background:var(--gold);color:#3b2608;font-weight:700;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.cell.today.open::before{display:none}
+@keyframes glow{from{box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 0 0 rgba(246,216,143,.0)}to{box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 0 5px rgba(246,216,143,.85),0 0 30px 8px rgba(246,216,143,.5)}}
+.cell.locked .door{filter:saturate(.85) brightness(.92)}
+.cell.shake .door{animation:shake .5s}
+@keyframes shake{20%{transform:rotateY(-14deg)}40%{transform:rotateY(-4deg)}60%{transform:rotateY(-10deg)}80%{transform:rotateY(-2deg)}}
+
+/* door styles */
+.s0{--bg:repeating-linear-gradient(45deg,#b3263a 0 14px,#a21f33 14px 28px);--fg:var(--cream);--trim:var(--gold2)}
+.s1{--bg:linear-gradient(90deg,rgba(255,255,255,.08) 50%,transparent 0) 0 0/22px 22px, linear-gradient(rgba(0,0,0,.12) 50%,transparent 0) 0 0/22px 22px, #1f5a40;--fg:var(--cream);--trim:#f3d58c}
+.s2{--bg:radial-gradient(circle,#e7d9bd 1.5px,transparent 2px) 0 0/16px 16px,#fbf3e4;--fg:var(--cran);--trim:var(--cran)}
+.s3{--bg:radial-gradient(circle at 30% 30%,rgba(255,255,255,.18) 1.5px,transparent 2.5px) 0 0/18px 18px,#1b2a4a;--fg:var(--frost);--trim:#9fb8d6}
+.s4{--bg:linear-gradient(135deg,#e8b85a,#c98f2c);--fg:#4a2a06;--trim:#fff3c9}
+.s5{--bg:repeating-linear-gradient(-45deg,#fbf3e4 0 10px,#c8283f 10px 20px);--fg:#fff;--trim:#fff}
+.s5 .num{background:#1f4d3a;border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center;font-size:clamp(1.4rem,4vw,2.3rem)}
+
+/* ---------- reveal card ---------- */
+.veil{position:fixed;inset:0;z-index:20;background:rgba(5,14,11,.72);backdrop-filter:blur(3px);
+  display:grid;place-items:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .35s}
+.veil.show{opacity:1;pointer-events:auto}
+.card{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px;color:var(--ink);
+  background:linear-gradient(180deg,#fffaf0,#f7ead2);padding:30px 28px 26px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 0 0 6px #fff, inset 0 0 0 8px var(--gold);
+  transform:scale(.6) rotate(-4deg) translateY(30px);opacity:0;transition:transform .6s cubic-bezier(.25,1.6,.45,1),opacity .3s}
+.veil.show .card{transform:none;opacity:1}
+.card .ribbon{position:absolute;top:0;left:50%;transform:translate(-50%,-45%);width:86px;height:46px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 46'%3E%3Cpath d='M43 23 C25 0 4 6 8 20 C11 30 30 28 43 23Z' fill='%23b3263a'/%3E%3Cpath d='M43 23 C61 0 82 6 78 20 C75 30 56 28 43 23Z' fill='%23b3263a'/%3E%3Cpath d='M43 23 L30 46 L36 44 L40 46Z M43 23 L56 46 L50 44 L46 46Z' fill='%238e1b2c'/%3E%3Ccircle cx='43' cy='23' r='7' fill='%238e1b2c'/%3E%3C/svg%3E") no-repeat center/contain}
+.card .emo{font-size:3.4rem;text-align:center;line-height:1;margin-top:6px}
+.card .when{text-align:center;text-transform:uppercase;letter-spacing:.22em;font-size:.76rem;color:#7a5a2a;margin-top:12px}
+.card h2{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(1.6rem,4.6vw,2.2rem);text-align:center;margin:.25em 0 .1em;color:var(--cran2);line-height:1.1}
+.tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.tag{font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px;background:#1f4d3a;color:#fff6e5}
+.tag.ch{background:#1b2a4a}
+.card p.msg{font-size:1.08rem;line-height:1.6;margin:16px 0}
+.where{display:flex;gap:8px;align-items:flex-start;font-weight:600;color:#3d4d3f;background:rgba(31,77,58,.08);padding:10px 12px;border-radius:12px}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;padding:11px 20px;border-radius:999px;font-weight:700;background:var(--cran);color:#fff;box-shadow:0 3px 0 var(--cran2)}
+.btn.alt{background:transparent;color:var(--pine2);box-shadow:inset 0 0 0 2px var(--pine2)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn:hover{filter:brightness(1.08)}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);opacity:0;z-index:30;background:var(--cream);color:var(--ink);
+  padding:12px 20px;border-radius:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .4s cubic-bezier(.3,1.5,.5,1),opacity .3s;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.confetti{position:fixed;z-index:25;pointer-events:none;font-size:20px;will-change:transform}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:18px;font-size:.88rem;opacity:.8}
+footer{position:relative;z-index:2;text-align:center;padding:10px 16px 40px;opacity:.7;font-size:.92rem}
+footer .heart{color:#ff8a9a}
+.preview{position:fixed;top:10px;right:10px;z-index:40;background:#ffcf5a;color:#3b2608;font-weight:700;font-size:.8rem;padding:6px 10px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<div class="garland" aria-hidden="true">
+  <svg viewBox="0 0 1000 64" preserveAspectRatio="none"><path d="M0 8 Q 125 52 250 10 T 500 10 T 750 10 T 1000 8" fill="none" stroke="#2c3b33" stroke-width="3"/></svg>
+  <div class="bulbs" id="bulbs"></div>
+</div>
+
+<header>
+  <div class="kicker">From Anchorage to Waterloo · December 2026</div>
+  <h1>Dana's Advent Calendar</h1>
+  <p class="sub">Twenty-four little doors, one each night. Find tonight's number and open it.</p>
+  <div class="count" id="count"></div>
+</header>
+
+<main>
+  <div class="board">
+    <div class="grid" id="grid" role="list"></div>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span>✨ glowing door = tonight</span><span>🔒 the rest wait their turn</span><span>🚪 opened doors can be revisited</span>
+  </div>
+</main>
+
+<footer>Made with <span class="heart">♥</span> by Aaron</footer>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+  <div class="card" id="card">
+    <div class="ribbon"></div>
+    <div class="emo" id="cEmo"></div>
+    <div class="when" id="cWhen"></div>
+    <h2 id="cardTitle"></h2>
+    <div class="tags" id="cTags"></div>
+    <p class="msg" id="cMsg"></p>
+    <div class="where" id="cWhere"><span>📍</span><span id="cWhereTxt"></span></div>
+    <div class="actions">
+      <a class="btn alt" id="cLink" target="_blank" rel="noopener">More info</a>
+      <button class="btn" id="cClose">Close</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="xlsx.full.min.js"></script>
+<script>
+/* ======================== settings ======================== */
+const YEAR = 2026;                       // change for next year's calendar
+const TIMEZONE = "America/Chicago";      // doors unlock at midnight Iowa time
+const SPREADSHEET = "advent.xlsx";       // the file you edit
+const CHANUKKAH_FIRST_NIGHT = 4;         // Dec 4, 2026 (update for other years)
+/* ========================================================== */
+
+const FALLBACK = [{"day": 1, "emoji": "☕", "category": "At home", "title": "Let the countdown begin!", "message": "Welcome to your advent calendar, my love. 24 little doors, one per night, all the way to Christmas Eve. Tonight's assignment is easy: make a hot cocoa (marshmallows are mandatory) and start thinking about which cookies we're baking together on a Friday night later this month.", "where": "Your coziest chair", "link": ""}, {"day": 2, "emoji": "🛍️", "category": "Out & about", "title": "A stroll down Main Street", "message": "Bundle up and wander Main Street in Cedar Falls tonight. Look at the window displays, pop into one shop you've never been in, and treat yourself to something warm to drink. Send me a picture of the prettiest window.", "where": "Main Street, Cedar Falls", "link": ""}, {"day": 3, "emoji": "🕎", "category": "Chanukkah", "title": "Get ready for the first night", "message": "Chanukkah starts tomorrow at sundown! Tonight is for getting ready: find the menorah and give it a polish, make sure you have a full box of candles (44 for all eight nights), and pick up potatoes, onions and oil so latkes are possible. Gelt is strongly encouraged.", "where": "Home + a quick grocery run", "link": "https://www.hebcal.com/holidays/chanukah-2026"}, {"day": 4, "emoji": "🕯️", "category": "Chanukkah", "title": "First night of Chanukkah", "message": "Chag sameach! Light the first candle tonight. Because it's Friday, the Chanukkah candle goes on before sundown, then Shabbat candles. Make latkes if the spirit moves you, and put the menorah in the window so the whole street can see it shine.", "where": "Your window", "link": ""}, {"day": 5, "emoji": "🎄", "category": "Out & about", "title": "Tree day!", "message": "It's Saturday, which means it's TREE DAY. Head out and find the perfect Christmas tree: not too tall, not too lopsided, just right. A cut-your-own farm makes it an adventure; a lot makes it easy. Either way, get the tree home and in water tonight.", "where": "A Cedar Valley tree farm or lot", "link": ""}, {"day": 6, "emoji": "📦", "category": "Amazon box", "title": "Special delivery #1", "message": "There's an Amazon box with your name on it. Look for the one whose gift note says \"Day 6.\" (Hint: it belongs on the tree you brought home yesterday.)", "where": "Your front porch", "link": ""}, {"day": 7, "emoji": "✨", "category": "At home", "title": "Decorate the tree", "message": "Lights first, then ornaments, then the new one from yesterday front and center. Put on your favorite holiday album, light candle number four, and send me a picture of the finished tree.", "where": "Living room", "link": ""}, {"day": 8, "emoji": "📦", "category": "Amazon box", "title": "Special delivery #2", "message": "Another box! Find the one marked \"Day 8.\" Something cozy for these cold Iowa nights.", "where": "Your front porch", "link": ""}, {"day": 9, "emoji": "🎬", "category": "With Aaron", "title": "You're invited: Wednesday movie date", "message": "Aaron requests the pleasure of your company for a movie date tonight. Popcorn is required. Pajamas are encouraged. I'll bring the movie; you bring the blanket. Let me know what time works.", "where": "The couch (with me)", "link": ""}, {"day": 10, "emoji": "💡", "category": "Out & about", "title": "Illuminate the Gardens", "message": "Tonight, go see the Cedar Valley Arboretum all lit up for the holidays. Walk the light paths, warm your hands on something hot, and take a picture of your favorite spot for me.", "where": "Cedar Valley Arboretum, Waterloo", "link": "https://www.traveliowa.com/calendar/illuminate-the-gardens-at-the-cedar-valley-arboretum/1663312/"}, {"day": 11, "emoji": "🍫", "category": "Amazon box", "title": "Something sweet", "message": "Find the box marked \"Day 11.\" It's chocolate. You don't have to share it. (You can share a little.)", "where": "Your front porch", "link": ""}, {"day": 12, "emoji": "🎻", "category": "Out & about", "title": "Holiday Pops at the GBPAC", "message": "Tonight is Holiday Pops at the Gallagher Bluedorn: big orchestra, holiday classics, the whole sparkly thing. Dress up a little and enjoy the show.", "where": "Gallagher Bluedorn, Cedar Falls", "link": "https://www.traveliowa.com/calendar/holiday-pops/1663365/"}, {"day": 13, "emoji": "🍶", "category": "At home", "title": "Sake & anime night", "message": "Pick up a bottle of sake on your way home (warm or chilled, your call) and settle in for an anime night. My pick: Tokyo Godfathers, a funny, sweet Christmas story set in snowy Tokyo. Kanpai!", "where": "A liquor store, then the couch", "link": ""}, {"day": 14, "emoji": "🧈", "category": "Cookie quest", "title": "Cookie quest: the basics", "message": "Our Friday cookie night is coming! Ingredient mission #1: butter (lots), flour, white sugar and brown sugar. Check the pantry first, then fill in the gaps.", "where": "Grocery store", "link": ""}, {"day": 15, "emoji": "📦", "category": "Amazon box", "title": "Special delivery #3", "message": "Box marked \"Day 15\"! This one is for our baking night.", "where": "Your front porch", "link": ""}, {"day": 16, "emoji": "🍫", "category": "Cookie quest", "title": "Cookie quest: the good stuff", "message": "Ingredient mission #2: chocolate chips, vanilla, baking soda, a little sea salt, and anything sparkly for decorating. Splurge on the good vanilla.", "where": "Grocery store", "link": ""}, {"day": 17, "emoji": "🥚", "category": "Cookie quest", "title": "Cookie quest: final check", "message": "Last ingredient mission before tomorrow: eggs, plus anything we missed. Set the butter out tonight so it's soft. Make sure the baking sheets are clean and ready.", "where": "Kitchen + grocery store", "link": ""}, {"day": 18, "emoji": "🍪", "category": "With Aaron", "title": "Friday night cookie bake", "message": "It's here! Tonight we bake cookies together. Apron on, oven at 350°, music up. The first cookie out of the oven is quality control, so it doesn't count.", "where": "The kitchen (with me)", "link": ""}, {"day": 19, "emoji": "🚗", "category": "Day trip", "title": "Day trip to Cedar Rapids", "message": "Road trip! Head down to Cedar Rapids: lunch and browsing at NewBo City Market, a wander through Czech Village and the National Czech & Slovak Museum, and once it's dark, the Five Seasons Lights along the Cedar River.", "where": "NewBo & Czech Village, Cedar Rapids", "link": "https://www.tourismcedarrapids.com/blog/holiday-traditions"}, {"day": 20, "emoji": "🎁", "category": "Out & about", "title": "Share the cookies", "message": "Box up some of Friday's cookies and give them away: a neighbor, a colleague, someone at UNI who could use a treat. Holiday cheer is better when it's passed around.", "where": "Around the neighborhood", "link": ""}, {"day": 21, "emoji": "🌲", "category": "Out & about", "title": "Longest night walk", "message": "It's the winter solstice, the longest night of the year. Take a walk in the woods at Hartman Reserve while it's still light, then light a candle tonight to welcome back the sun.", "where": "Hartman Reserve Nature Center, Cedar Falls", "link": ""}, {"day": 22, "emoji": "📦", "category": "Amazon box", "title": "Special delivery #4", "message": "Find the box marked \"Day 22.\" Something to curl up with over the break.", "where": "Your front porch", "link": ""}, {"day": 23, "emoji": "🚘", "category": "Out & about", "title": "Holiday lights drive", "message": "Make a thermos of cocoa, put on Christmas music, and go for a slow drive around the Cedar Valley to see the best-lit houses. Rate your top three and report back.", "where": "Neighborhoods of Waterloo & Cedar Falls", "link": ""}, {"day": 24, "emoji": "❤️", "category": "With Aaron", "title": "Christmas Eve", "message": "You made it to the last door! One more box is waiting, marked \"Day 24.\" Open it, then call me. Merry Christmas, Dana. I love you.", "where": "Wherever you are, with me", "link": ""}];
+
+const params = new URLSearchParams(location.search);
+const PREVIEW = params.has("preview");
+const $ = id => document.getElementById(id);
+
+function todayInIowa(){
+  if (params.get("date")) { const [y,m,d] = params.get("date").split("-").map(Number); return {y,m,d}; }
+  const parts = new Intl.DateTimeFormat("en-CA",{timeZone:TIMEZONE,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const g = t => +parts.find(p=>p.type===t).value;
+  return {y:g("year"),m:g("month"),d:g("day")};
+}
+// Which December day is unlocked up to? 0 = none yet, 31 = all.
+function unlockedThrough(){
+  const t = todayInIowa();
+  if (PREVIEW) return 31;
+  if (t.y > YEAR || (t.y === YEAR && t.m === 12 && t.d > 24)) return 31;
+  if (t.y < YEAR || t.m !== 12) return 0;
+  return t.d;
+}
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem("dana-advent-"+YEAR)||"[]"); } catch(e){ return []; } },
+  add(n){ try { const s=new Set(store.get()); s.add(n); localStorage.setItem("dana-advent-"+YEAR, JSON.stringify([...s])); } catch(e){} }
+};
+
+async function loadData(){
+  try {
+    const res = await fetch(SPREADSHEET + "?v=" + Date.now(), {cache:"no-store"});
+    if (!res.ok) throw new Error(res.status);
+    const wb = XLSX.read(await res.arrayBuffer(), {type:"array"});
+    const ws = wb.Sheets["Advent"] || wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, {defval:""});
+    const clean = rows.map(r => {
+      const o = {}; for (const k in r) o[String(k).trim().toLowerCase()] = typeof r[k]==="string" ? r[k].trim() : r[k];
+      o.day = parseInt(o.day,10); return o;
+    }).filter(r => r.day >= 1 && r.day <= 31 && r.title);
+    if (clean.length) return clean;
+    throw new Error("empty");
+  } catch(e){
+    console.info("Using built-in calendar data (" + e.message + ")");
+    return FALLBACK;
+  }
+}
+
+/* ---------- garland ---------- */
+(function(){
+  const colors = ["#ff4d5e","#ffd34d","#4dd2ff","#7dff8a","#ff8cf0","#ffb14d"];
+  const n = Math.max(10, Math.min(26, Math.floor(innerWidth/48)));
+  for (let i=0;i<n;i++){
+    const b=document.createElement("i"); b.className="bulb";
+    const x=(i+.5)/n, y = 8 + 36*Math.abs(Math.sin(x*Math.PI*4))*0.9;
+    b.style.cssText=`--c:${colors[i%colors.length]};--d:${(0.8+Math.random()*1.6).toFixed(2)}s;--y:${(y).toFixed(0)}px`;
+    $("bulbs").appendChild(b);
+  }
+})();
+
+/* ---------- snow ---------- */
+(function(){
+  const c=$("snow"), x=c.getContext("2d"); let W,H,flakes=[];
+  function size(){ W=c.width=innerWidth; H=c.height=innerHeight;
+    flakes = Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.6,s:Math.random()*.6+.25,w:Math.random()*Math.PI*2})); }
+  size(); addEventListener("resize", size);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  (function tick(){
+    x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.85)";
+    for (const f of flakes){ f.y+=f.s; f.w+=.01; f.x+=Math.sin(f.w)*.35;
+      if (f.y>H+5){f.y=-5;f.x=Math.random()*W}
+      x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill(); }
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* ---------- calendar ---------- */
+const ORDER = [7,15,2,20,11,24, 4,18,9,1,22,13, 16,6,23,12,3,19, 10,21,5,14,8,17]; // scrambled, like a real advent calendar
+const STYLES = ["s0","s1","s2","s3","s4","s5"];
+const ORNS = ["❄","✦","☃","❅","✧","❆","★"];
+let DATA = {}, LIMIT = 0;
+
+function weekday(d){ return new Date(YEAR,11,d).toLocaleDateString("en-US",{weekday:"long"}); }
+
+function render(){
+  const grid=$("grid"), opened=new Set(store.get()), t=todayInIowa();
+  const todayNum = (t.y===YEAR && t.m===12) ? t.d : -1;
+  grid.innerHTML="";
+  ORDER.forEach((n,i)=>{
+    const item = DATA[n];
+    const cell=document.createElement("div");
+    cell.className="cell";
+    cell.setAttribute("role","listitem");
+    cell.dataset.day=n;
+    const unlocked = n<=LIMIT;
+    if (!unlocked) cell.classList.add("locked");
+    if (n===todayNum && !PREVIEW) cell.classList.add("today");
+    if (unlocked && opened.has(n)) cell.classList.add("open");
+    cell.innerHTML = `<div class="behind"><span>${item ? item.emoji||"🎁" : "🎁"}</span></div>
+      <button class="door ${STYLES[(i*5+n)%STYLES.length]}" aria-label="December ${n}${unlocked?"":" (locked)"}">
+        <span class="num">${n}</span><span class="orn">${n===24?"★ Eve ★":(unlocked?ORNS[n%ORNS.length]:"🔒")}</span><span class="knob"></span>
+      </button>`;
+    cell.querySelector(".door").addEventListener("click",()=>openDay(n,cell));
+    cell.querySelector(".behind").addEventListener("click",()=>openDay(n,cell));
+    grid.appendChild(cell);
+  });
+  // countdown
+  let msg;
+  if (LIMIT===31 && !PREVIEW) msg = "🎄 Merry Christmas, Dana!";
+  else if (todayNum>0 && todayNum<=24) { const left=25-todayNum; msg = `<b>${left}</b> ${left===1?"sleep":"sleeps"} until Christmas`; }
+  else msg = "The doors open on <b>December 1</b>";
+  if (PREVIEW) msg = "Preview mode: every door is unlocked";
+  $("count").innerHTML = msg;
+}
+
+function openDay(n,cell){
+  if (n>LIMIT){
+    cell.classList.remove("shake"); void cell.offsetWidth; cell.classList.add("shake");
+    const wait = n - Math.max(LIMIT, 0);
+    toast(LIMIT===0 ? `No peeking! The doors start opening December 1.` :
+      `No peeking, Dana! Door ${n} opens on ${weekday(n)}, Dec ${n}${wait===1?" (that's tomorrow!)":""}.`);
+    return;
+  }
+  const already = cell.classList.contains("open");
+  cell.classList.add("open"); store.add(n);
+  setTimeout(()=>{ showCard(n); if(!already) burst(cell); }, already?80:850);
+}
+
+function showCard(n){
+  const it = DATA[n] || {title:"A little surprise", message:"Aaron hasn't filled this one in yet… check back soon!", emoji:"🎁"};
+  $("cEmo").textContent = it.emoji || "🎁";
+  $("cWhen").textContent = `${weekday(n)} · December ${n}`;
+  $("cardTitle").textContent = it.title;
+  $("cMsg").textContent = it.message || "";
+  const tags = [];
+  if (it.category) tags.push(`<span class="tag">${esc(it.category)}</span>`);
+  const night = n - CHANUKKAH_FIRST_NIGHT + 1;
+  if (night>=1 && night<=8) tags.push(`<span class="tag ch">🕎 Light ${night} candle${night>1?"s":""} tonight</span>`);
+  $("cTags").innerHTML = tags.join("");
+  $("cWhere").style.display = it.where ? "flex" : "none";
+  $("cWhereTxt").textContent = it.where || "";
+  const link=$("cLink");
+  if (it.link){ link.href=it.link; link.style.display=""; } else link.style.display="none";
+  $("veil").classList.add("show");
+  setTimeout(()=>$("cClose").focus(),300);
+}
+function closeCard(){ $("veil").classList.remove("show"); }
+$("cClose").onclick=closeCard;
+$("veil").addEventListener("click",e=>{ if(e.target.id==="veil") closeCard(); });
+addEventListener("keydown",e=>{ if(e.key==="Escape") closeCard(); });
+
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2800); }
+
+function burst(el){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  const bits=["✨","⭐","❄️","❤️","🎉","✦"];
+  for (let i=0;i<26;i++){
+    const s=document.createElement("span"); s.className="confetti"; s.textContent=bits[i%bits.length];
+    document.body.appendChild(s);
+    const a=Math.random()*Math.PI*2, d=80+Math.random()*180;
+    s.animate([{transform:`translate(${cx}px,${cy}px) scale(.4)`,opacity:1},
+               {transform:`translate(${cx+Math.cos(a)*d}px,${cy+Math.sin(a)*d+120}px) rotate(${Math.random()*540}deg) scale(1)`,opacity:0}],
+              {duration:1100+Math.random()*600,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>s.remove();
+  }
+}
+
+(async function(){
+  if (PREVIEW){ const p=document.createElement("div"); p.className="preview"; p.textContent="PREVIEW"; document.body.appendChild(p); }
+  LIMIT = unlockedThrough();
+  const rows = await loadData();
+  rows.forEach(r=>{ DATA[r.day]=r; });
+  render();
+})();
+</script>
+</body>
+</html>
