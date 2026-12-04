@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Window to Anchorage</title>
+<!--
+  ============================================================
+  AARON'S SETUP NOTES (Dana can't see these)
+  ------------------------------------------------------------
+  1. Put this file in the advent calendar repo, e.g. /anchorage/index.html,
+     and point one advent day at it. She can bookmark it and come back daily.
+
+  2. Schedule your "wave" appearances in WAVES below, OR paste a published
+     Google Sheet CSV link into SHEET_CSV_URL (File > Share > Publish to web >
+     choose the sheet > CSV). Sheet columns, with a header row:
+        date        time    cam        note
+        2026-12-07  17:30   fourth-g   Red hat, by the tree
+     date = YYYY-MM-DD, time = 24-hour ANCHORAGE time, cam = an id from CAMS.
+     If the sheet link is set, it wins over WAVES.
+
+  3. The cams refresh about once a minute, from rooftops. Stand still for
+     3-4 minutes, wear something bright, and wave big. After dark, stand
+     under a streetlight or near the tree lights.
+  ============================================================
+-->
+<script>
+const SHEET_CSV_URL = "";   // optional: published Google Sheet CSV link
+
+const WAVES = [
+  // { date: "2026-12-07", time: "17:30", cam: "fourth-g", note: "Red hat, waving next to the tree" },
+];
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, quietly romantic, a long-distance postcard
+   IDEA: a frosted cabin window looking onto downtown Anchorage at night
+   PICTURE: the featured live cam, big, in a window frame, with a strip of recent frames
+   COLOUR and TYPE: midnight spruce ground, snow ink, berry-red accent, pine support; DM Serif Display + Figtree
+   LAYOUT: wave banner, featured window + weather side by side, then a grid of cam postcards */
+:root{--bg:#0b1d22;--panel:#122a31;--line:#24444d;--ink:#eef4f6;--soft:#a9c0c6;--berry:#e5484d;--pine:#3f9a71;--glow:#ffd9a0}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg) radial-gradient(1200px 500px at 70% -10%,#1d3d47 0,transparent 70%) no-repeat;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--glow)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 10px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+h1{font:400 clamp(34px,5vw,52px)/1.05 "DM Serif Display",Georgia,serif;margin:0;text-wrap:balance}
+h2{font:400 26px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 12px}
+.lede{color:var(--soft);margin:6px 0 0;max-width:60ch}
+.clocks{display:flex;gap:22px}
+.clock b{display:block;font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+.clock span{color:var(--soft);font-size:14px}
+.lights{height:22px;margin:14px 0 4px;background:
+  radial-gradient(circle at 10px 14px,var(--berry) 3px,transparent 4px) 0 0/60px 22px repeat-x,
+  radial-gradient(circle at 30px 16px,var(--glow) 3px,transparent 4px) 0 0/60px 22px repeat-x,
+  radial-gradient(circle at 50px 13px,var(--pine) 3px,transparent 4px) 0 0/60px 22px repeat-x;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);animation:twinkle 3s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.65}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.lights{animation:none}}
+
+.wave{margin:14px 0 22px;padding:14px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.wave .dot{width:12px;height:12px;border-radius:50%;background:var(--soft);flex:none}
+.wave.soon .dot{background:var(--glow)}
+.wave.now{background:#3a1418;border-color:var(--berry)}
+.wave.now .dot{background:var(--berry);box-shadow:0 0 0 0 var(--berry);animation:pulse 1.4s infinite}
+@keyframes pulse{to{box-shadow:0 0 0 12px transparent}}
+.wave p{margin:0;flex:1 1 300px}
+.wave strong{font-size:18px}
+.btn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#1a3740;color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--soft)}.btn:focus-visible,.card:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.btn.red{background:var(--berry);border-color:var(--berry)}
+
+.top{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;align-items:start}
+.window{background:#2a1d14;padding:12px;border-radius:16px;box-shadow:0 20px 50px #0008,inset 0 0 0 2px #4a3324}
+.pane{position:relative;border-radius:8px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.pane img{width:100%;height:100%;object-fit:cover;display:block}
+.pane .frost{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px 10px #dfeef455;border-radius:8px}
+.pane .live{position:absolute;left:10px;top:10px;background:#000a;color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.pane .live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--berry);margin-right:6px}
+.cap{padding:12px 4px 2px;color:#f3e6d8}
+.cap h2{margin:0;color:#fff}
+.cap p{margin:4px 0 0;color:#d8c5b3;font-size:15px}
+.capbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 2px;scroll-snap-type:x mandatory}
+.strip button{flex:none;width:96px;padding:0;border:2px solid transparent;border-radius:6px;background:#000;cursor:pointer;scroll-snap-align:end;color:#ddd;font:12px Figtree,sans-serif}
+.strip button[aria-pressed=true]{border-color:var(--glow)}
+.strip img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:4px 4px 0 0}
+.strip span{display:block;padding:2px 0}
+.hint{font-size:14px;color:#cbb7a4;margin:6px 4px 0}
+
+.wx{display:grid;gap:14px}
+.city{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.city h3{margin:0;font-size:15px;font-weight:500;color:var(--soft)}
+.temp{display:flex;align-items:baseline;gap:10px;margin:2px 0 6px}
+.temp b{font:400 48px/1 "DM Serif Display",Georgia,serif}
+.temp span{color:var(--soft)}
+.city dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;font-size:15px}
+.city dt{color:var(--soft)}.city dd{margin:0;text-align:right;white-space:nowrap}
+.day{height:8px;border-radius:4px;background:#05121a;margin:10px 0 4px;position:relative;overflow:hidden}
+.day i{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#4b6f7a,var(--glow),#4b6f7a);border-radius:4px}
+.day u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff}
+.compare{font-size:15px;color:var(--glow);margin:0}
+
+.grid-head{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:8px;margin:40px 0 14px}
+.grid-head p{margin:0;color:var(--soft);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card:hover{border-color:var(--soft)}
+.card[aria-current=true]{border-color:var(--glow);box-shadow:0 0 0 1px var(--glow)}
+.card .ph{aspect-ratio:4/3;background:#000;position:relative}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .ph.off::after{content:"Camera offline right now";position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:14px}
+.card .tx{padding:10px 14px 14px}
+.card b{display:block;font-size:16px}
+.card small{color:var(--soft);font-size:14px;line-height:1.4;display:block;margin-top:2px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;margin-top:8px;background:#20414a;color:var(--ink)}
+.tag.tree{background:var(--berry)}.tag.lights{background:#7a5a1e}.tag.snow{background:#2f5f73}.tag.mtn{background:#2e5a46}
+
+footer{margin:48px 0 32px;padding-top:18px;border-top:1px solid var(--line);color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.wx{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+@media(max-width:600px){header{padding-top:18px}.clock b{font-size:22px}.temp b{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>A window to Anchorage</h1>
+      <p class="lede">Live rooftop cameras around town, holiday lights, and the weather on both ends. Come back any day. Wave back sometime.</p>
+    </div>
+    <div class="clocks">
+      <div class="clock"><b id="tAnc">--:--</b><span>Anchorage</span></div>
+      <div class="clock"><b id="tHere">--:--</b><span id="hereLbl">Your time</span></div>
+    </div>
+  </header>
+  <div class="lights" aria-hidden="true"></div>
+
+  <section class="wave" id="wave" aria-live="polite">
+    <span class="dot"></span>
+    <p id="waveText">Checking whether Aaron has a wave planned…</p>
+    <button class="btn" id="waveBtn" hidden>Watch that camera</button>
+  </section>
+
+  <section class="top">
+    <div>
+      <div class="window">
+        <div class="pane"><img id="bigImg" alt=""><span class="live" id="bigAge">Live</span><span class="frost"></span></div>
+        <div class="cap">
+          <div class="capbar">
+            <h2 id="bigName"></h2>
+            <button class="btn" id="refreshBtn">Refresh now</button>
+          </div>
+          <p id="bigDesc"></p>
+        </div>
+        <div class="strip" id="strip" aria-label="Recent frames from this camera"></div>
+        <p class="hint">Each camera updates about once a minute. Recent frames collect here, so you can scroll back if someone waved and you blinked.</p>
+      </div>
+    </div>
+    <aside class="wx" id="wx">
+      <div class="city"><h3>Loading weather…</h3></div>
+    </aside>
+  </section>
+
+  <div class="grid-head">
+    <h2>All the cameras</h2>
+    <p>Tap one to put it in the window.</p>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <span>Cameras by <a href="https://www.borealisbroadband.net/webcams">Borealis Broadband</a>. Weather from <a href="https://open-meteo.com/">Open-Meteo</a>.</span>
+    <span>Also worth a peek: the <a href="https://www.alaskazoo.org/polar-bear-camera">Alaska Zoo polar bear cam</a>.</span>
+  </footer>
+</div>
+
+<script>
+{
+const BASE = "https://staticcams.borealisbroadband.net/";
+const CAMS = [
+  {id:"fourth-g", name:"4th Avenue, looking east", small:"FourthandGCam/MEGA", big:"FourthandGCam/VGA", tag:["tree","Holiday tree"],
+   desc:"From the Alaska Building at 4th & G, looking down the avenue toward the Chugach. This year's city Christmas tree moved here, in front of Historic City Hall between E and F streets.",
+   page:"fourthandgcam"},
+  {id:"fourth-e", name:"4th & E, downtown core", small:"FourthandECam/VGA", big:"FourthandECam/MEGA", tag:["lights","Downtown lights"],
+   desc:"From the Hilton roof looking southeast over 4th & E, right by the tree-lighting block, toward the 5th Avenue Mall.",
+   page:"fourthandecam"},
+  {id:"downtown-east", name:"Downtown, east view", small:"McKinleyCamEast/VGA", big:"McKinleyCamEast/VGA", tag:["lights","City lights"],
+   desc:"The whole east side of town spread out below the Chugach Mountains. Best after dark, when the city lights come on.",
+   page:"downtowneastcam"},
+  {id:"market", name:"3rd Avenue", small:"SaturdayMarketCam/MEGA", big:"SaturdayMarketCam/MEGA", tag:["lights","Downtown"],
+   desc:"The summer Saturday Market lot on 3rd Avenue, snowed under for winter.",
+   page:"saturdaymarketcam"},
+  {id:"town-square", name:"Town Square Park", small:"TownSquareCam/VGA", big:"TownSquareCam/MEGA", tag:["", "Under renovation"],
+   desc:"The tree's usual home, torn up for a rebuild this year, beside the Performing Arts Center.",
+   page:"townsquarecam"},
+  {id:"hilltop", name:"Hilltop Ski Area", small:"HilltopSkiAreaBaseCam/VGA", big:"HilltopSkiAreaBaseCam/MEGA", tag:["snow","Snow check"],
+   desc:"The base of the little hillside ski area on the east edge of town. Night skiing under the lights.",
+   page:"hilltopskiareabasecam"},
+  {id:"arctic-valley", name:"Arctic Valley", small:"ArcticValleyCam/VGA", big:"ArcticValleyCam/MEGA", tag:["snow","Snow check"],
+   desc:"Up in the Chugach above town. If there's fresh snow anywhere, it's here.",
+   page:"arcticvalleycam"},
+  {id:"susitna", name:"Mount Susitna", small:"MountSusitnaCam/VGA", big:"MountSusitnaCam/MEGA", tag:["mtn","Sleeping Lady"],
+   desc:"The Sleeping Lady across Cook Inlet. Clear or cloudy, this one tells you the sky.",
+   page:"mountsusitna"},
+  {id:"ship-creek", name:"Ship Creek", small:"ShipCreekCam/VGA", big:"ShipCreekCam/MEGA", tag:["snow","Inlet ice"],
+   desc:"The creek below downtown, where winter ice heaves and cracks with the tides.",
+   page:"shipcreekcam"},
+  {id:"lake-hood", name:"Lake Hood", small:"LakeHoodNorthCam/VGA", big:"LakeHoodNorthCam/MEGA", tag:["mtn","Floatplanes"],
+   desc:"The world's busiest seaplane base, frozen over. Planes on skis, the Alaska Range on a clear day.",
+   page:"lakehoodnvcam"},
+  {id:"seward-hwy", name:"Midtown, Seward Highway", small:"SearsCamNorth/VGA", big:"SearsCamNorth/MEGA", tag:["", "Road conditions"],
+   desc:"Looking north along the highway through Midtown. A good read on how the roads look.",
+   page:"midtownsewardhwycam"},
+];
+const camById = id => CAMS.find(c => c.id === id);
+const url = p => BASE + p + "?t=" + Date.now();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const fmtT = (d, tz) => d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit", timeZone:tz});
+const ANC = "America/Anchorage";
+const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+let current = null, frames = {}, viewing = null, fastTimer = null;
+
+/* ---------- clocks ---------- */
+function tick(){
+  const d = new Date();
+  $("tAnc").textContent = fmtT(d, ANC);
+  $("tHere").textContent = fmtT(d, HERE);
+  $("hereLbl").textContent = HERE === ANC ? "Your time" : (HERE.split("/").pop().replace(/_/g," ") + " (you)");
+}
+
+/* ---------- cam grid ---------- */
+function renderGrid(){
+  $("grid").innerHTML = CAMS.map(c => `
+    <button class="card" data-id="${c.id}" aria-label="Show ${esc(c.name)}">
+      <div class="ph"><img loading="lazy" alt="Live view: ${esc(c.name)}" data-src="${c.small}"></div>
+      <div class="tx"><b>${esc(c.name)}</b><small>${esc(c.desc.split(". ")[0])}.</small>
+      <span class="tag ${c.tag[0]}">${esc(c.tag[1])}</span></div>
+    </button>`).join("");
+  $("grid").querySelectorAll("img").forEach(img => {
+    img.onerror = () => img.parentElement.classList.add("off");
+    img.onload = () => img.parentElement.classList.remove("off");
+  });
+  refreshGrid();
+}
+function refreshGrid(){
+  $("grid").querySelectorAll("img").forEach(img => img.src = url(img.dataset.src));
+}
+
+/* ---------- featured window ---------- */
+function show(id, scroll){
+  const c = camById(id) || CAMS[0];
+  current = c.id;
+  try { localStorage.setItem("ancCam", c.id); } catch(e){}
+  $("bigName").textContent = c.name;
+  $("bigDesc").innerHTML = esc(c.desc) + ` <a href="https://www.borealisbroadband.net/cams/${c.page}">Full-size view</a>`;
+  $("bigImg").alt = "Live view: " + c.name;
+  document.querySelectorAll(".card").forEach(b => b.setAttribute("aria-current", b.dataset.id === c.id));
+  viewing = null;
+  grab();
+  if (scroll) document.querySelector(".window").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function grab(){
+  const c = camById(current); if (!c) return;
+  const src = url(c.big), at = new Date();
+  const probe = new Image();
+  probe.onload = () => {
+    (frames[c.id] ||= []).push({src, at});
+    if (frames[c.id].length > 15) frames[c.id].shift();
+    if (!viewing) { $("bigImg").src = src; $("bigAge").textContent = "Live · " + fmtT(at, HERE); }
+    renderStrip();
+  };
+  probe.onerror = () => { $("bigAge").textContent = "Camera offline right now"; };
+  probe.src = src;
+}
+function renderStrip(){
+  const list = frames[current] || [];
+  $("strip").innerHTML = list.map((f, i) => `
+    <button data-i="${i}" aria-pressed="${viewing ? viewing === f.src : i === list.length - 1}">
+      <img src="${f.src}" alt=""><span>${fmtT(f.at, HERE)}</span></button>`).join("");
+  $("strip").scrollLeft = $("strip").scrollWidth;
+}
+$("strip").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const list = frames[current] || [], i = +b.dataset.i, f = list[i];
+  viewing = i === list.length - 1 ? null : f.src;
+  $("bigImg").src = f.src;
+  $("bigAge").textContent = (viewing ? "Frame from " : "Live · ") + fmtT(f.at, HERE);
+  renderStrip();
+});
+$("grid").addEventListener("click", e => { const b = e.target.closest(".card"); if (b) show(b.dataset.id, true); });
+$("refreshBtn").addEventListener("click", () => { viewing = null; grab(); });
+
+/* ---------- weather ---------- */
+const WMO = {0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Freezing fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",56:"Freezing drizzle",57:"Freezing drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",71:"Light snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Rain showers",81:"Rain showers",82:"Heavy showers",85:"Snow showers",86:"Heavy snow showers",95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"};
+const PLACES = [{name:"Anchorage, Alaska", lat:61.2181, lon:-149.9003}, {name:"Waterloo, Iowa", lat:42.4928, lon:-92.3426}];
+function hm(s){ const t = s.split("T")[1].split(":"); let h = +t[0]; const ap = h < 12 ? "am" : "pm"; h = h % 12 || 12; return h + ":" + t[1] + " " + ap; }
+function mins(s){ const t = s.split("T")[1].split(":"); return +t[0] * 60 + +t[1]; }
+async function weather(){
+  try {
+    const q = "https://api.open-meteo.com/v1/forecast?latitude=" + PLACES.map(p => p.lat) + "&longitude=" + PLACES.map(p => p.lon) +
+      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,snow_depth&daily=sunrise,sunset,daylight_duration,temperature_2m_max,temperature_2m_min" +
+      "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=1";
+    const data = await (await fetch(q)).json();
+    const html = data.map((d, i) => {
+      const c = d.current, dy = d.daily, now = mins(c.time);
+      const rise = mins(dy.sunrise[0]), set = mins(dy.sunset[0]);
+      const hrs = Math.floor(dy.daylight_duration[0] / 3600), mn = Math.round(dy.daylight_duration[0] % 3600 / 60);
+      const snow = c.snow_depth > 0.01 ? Math.round(c.snow_depth * 39.37) + " in" : "none";
+      return `<div class="city"><h3>${PLACES[i].name}</h3>
+        <div class="temp"><b>${Math.round(c.temperature_2m)}°</b><span>${WMO[c.weather_code] || ""}</span></div>
+        <dl><dt>Feels like</dt><dd>${Math.round(c.apparent_temperature)}°F</dd>
+        <dt>High / low</dt><dd>${Math.round(dy.temperature_2m_max[0])}° / ${Math.round(dy.temperature_2m_min[0])}°</dd>
+        <dt>Wind</dt><dd>${Math.round(c.wind_speed_10m)} mph</dd>
+        <dt>Snow on ground</dt><dd>${snow}</dd>
+        <dt>Daylight</dt><dd>${hrs} h ${mn} m</dd></dl>
+        <div class="day" title="Daylight across the 24-hour day"><i style="left:${rise / 14.4}%;width:${(set - rise) / 14.4}%"></i><u style="left:${now / 14.4}%"></u></div>
+        <dl><dt>Sun up</dt><dd>${hm(dy.sunrise[0])} – ${hm(dy.sunset[0])} local</dd></dl></div>`;
+    });
+    const a = data[0], w = data[1];
+    const diff = Math.round(w.current.temperature_2m - a.current.temperature_2m);
+    const setAnc = new Date(a.daily.sunset[0] + ":00-09:00");
+    const line = (diff > 0 ? `Anchorage is ${diff}° colder than Waterloo right now. ` : diff < 0 ? `Anchorage is ${-diff}° warmer than Waterloo right now. ` : "Same temperature in both places right now. ") +
+      `Lights come on around ${fmtT(setAnc, HERE)} your time.`;
+    $("wx").innerHTML = html.join("") + `<p class="compare">${esc(line)}</p>`;
+  } catch(e) {
+    $("wx").innerHTML = `<div class="city"><h3>Weather didn't load. Try refreshing in a bit.</h3></div>`;
+  }
+}
+
+/* ---------- wave schedule ---------- */
+function parseCSV(t){
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"' && t[i+1] === '"') { f += '"'; i++; } else if (ch === '"') q = false; else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(f); f = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && t[i+1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += ch;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+  return rows.filter(r => r.some(x => x.trim())).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+}
+let waves = [], switchedFor = null;
+async function loadWaves(){
+  let list = WAVES;
+  if (SHEET_CSV_URL) {
+    try { list = parseCSV(await (await fetch(SHEET_CSV_URL, {cache:"no-store"})).text()); } catch(e) {}
+  }
+  waves = list.map(w => {
+    const t = (w.time || "12:00").padStart(5, "0");
+    return {...w, at: new Date(`${w.date}T${t}:00-09:00`)};   // Anchorage is UTC-9 all winter
+  }).filter(w => !isNaN(w.at)).sort((a, b) => a.at - b.at);
+  waveTick();
+}
+function waveTick(){
+  const now = Date.now(), box = $("wave"), btn = $("waveBtn");
+  const live = waves.find(w => now >= w.at - 5 * 60e3 && now <= +w.at + 20 * 60e3);
+  const next = waves.find(w => w.at - now > 5 * 60e3);
+  box.className = "wave"; btn.hidden = true; clearInterval(fastTimer); fastTimer = null;
+  if (live) {
+    const c = camById(live.cam) || CAMS[0];
+    box.classList.add("now");
+    $("waveText").innerHTML = `<strong>Aaron should be on the ${esc(c.name)} camera now.</strong> ${esc(live.note || "")} Frames are coming in every 15 seconds.`;
+    if (switchedFor !== live.at.getTime()) { switchedFor = live.at.getTime(); show(c.id); }
+    fastTimer = setInterval(grab, 15e3);
+    return;
+  }
+  if (next) {
+    const c = camById(next.cam) || CAMS[0];
+    const ms = next.at - now, h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+    const when = next.at.toLocaleString([], {weekday:"long", hour:"numeric", minute:"2-digit", timeZone:HERE});
+    if (ms < 6 * 36e5) box.classList.add("soon");
+    $("waveText").innerHTML = `<strong>Next wave: ${esc(when)} your time</strong> on the ${esc(c.name)} camera${h < 48 ? ` (in ${h ? h + " h " : ""}${m} min)` : ""}. ${esc(next.note || "")}`;
+    btn.hidden = false; btn.onclick = () => show(c.id, true);
+    return;
+  }
+  $("waveText").textContent = "No wave scheduled right now. Aaron might be out there anyway. Keep an eye on 4th Avenue.";
+}
+
+/* ---------- start ---------- */
+tick(); setInterval(tick, 15e3);
+renderGrid();
+let start = CAMS[0].id; try { start = localStorage.getItem("ancCam") || start; } catch(e){}
+show(start);
+weather();
+loadWaves();
+setInterval(() => { if (!fastTimer) grab(); }, 60e3);
+setInterval(refreshGrid, 90e3);
+setInterval(weather, 15 * 60e3);
+setInterval(waveTick, 30e3);
+setInterval(loadWaves, 5 * 60e3);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { grab(); refreshGrid(); waveTick(); } });
+}
+</script>
+</body>
+</html>
